@@ -12,43 +12,45 @@ def main():
 
     # Reading the CSV
     ftirfile = st.file_uploader("Upload your FTIR data file", type=["csv"])
+    if ftirfile is None:
+        st.info("Please upload a CSV file to proceed.")
+        st.stop()
     ftirdata = pd.read_csv(ftirfile, skiprows=1)
     chemical = ftirfile.name.split(".")[0]
-    wavelength = ftirdata.iloc[:, [0]]
-    absorbance = ftirdata.iloc[:, [1]]
     if ftirdata.columns[1] == "%T":
         ftirdata = ftirdata.rename(columns={"%T": "A"})
-        absorbance = ftirdata.iloc[:, [1]]
         ftirdata["A"] = 2 - np.log10(ftirdata["A"])
 
     # Data validation
-    if wavelength.isnull().values.any() or absorbance.isnull().values.any():
+    if ftirdata["cm-1"].isnull().values.any() or ftirdata["A"].isnull().values.any():
         raise ValueError("Data contains NaN values. Please check the input file.")
-    for item in absorbance["A"]:
+    for item in ftirdata["A"]:
         if not isinstance(item, (int, float)):
             raise ValueError("Absorbance values must be numeric.")
         if item < 0:
             raise ValueError("Absorbance values must be positive.")
-    for item in wavelength["cm-1"]:
+    for item in ftirdata["cm-1"]:
         if not isinstance(item, (int, float)):
             raise ValueError("Wavelength values must be numeric.")
         if item > 4000 or item < 400:
             raise ValueError("Wavelength values must be between 400 and 4000.")
 
     # Pre-processing
-    baseline_fitter = Baseline(x_data=wavelength["cm-1"].values)
-    baseline, params = baseline_fitter.airpls(absorbance["A"].values)
-    absorbance["A"] = absorbance["A"] - baseline
-    absorbance["A"] = signal.savgol_filter(absorbance["A"].values, 11, 3)
+    baseline_fitter = Baseline(x_data=ftirdata["cm-1"].values)
+    baseline, params = baseline_fitter.airpls(ftirdata["A"].values)
+    ftirdata["A"] = ftirdata["A"] - baseline
+    ftirdata["A"] = signal.savgol_filter(ftirdata["A"].values, 11, 3)
     normalize = st.toggle(label="Do you wish to normalize the data?", value=False, key="normalize")
     if normalize:
-        absorbance["A"] = absorbance["A"] / np.sqrt(np.sum(np.square(absorbance["A"].values)))
+        ftirdata["A"] = ftirdata["A"] / np.sqrt(np.sum(np.square(ftirdata["A"].values)))
 
     # Visualization
-    ftirgraph = st.line_chart(
-        data=ftirdata, x="cm-1", y="A", x_label="Wavelength (cm⁻¹)", y_label="Absorbance"
-    )
+    ftirgraph = ftirdata.plot(x="cm-1", y="A", kind="line")
+    plt.xlabel("Wavelength (cm⁻¹)")
+    plt.ylabel("Absorbance")
+    plt.title(f"FTIR Spectrum of {chemical}")
     ftirgraph.xaxis.set_inverted(True)
+    st.pyplot(ftirgraph.get_figure())
 
 if __name__ == "__main__":
     main()
