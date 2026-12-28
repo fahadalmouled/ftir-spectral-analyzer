@@ -1,6 +1,10 @@
 numpy
 pandas
-matplotlib.pyplot
-scipy.stats
+pandera
+pybaselines
+matplotlib
+scipy
+streamlit
+pytest
 streamlit
 pytest

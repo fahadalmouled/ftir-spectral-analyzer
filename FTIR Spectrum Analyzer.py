@@ -12,12 +12,8 @@ def main():
 
     # Reading the CSV
     ftirfile = st.file_uploader("Upload your FTIR data file", type=["csv"])
-    if not ftirfile:
-        chemical = input("Enter the chemical name: ")
-        ftirdata = pd.read_csv(f"raw/{chemical}.csv", skiprows=1)
-    elif ftirfile:
-        ftirdata = pd.read_csv(ftirfile, skiprows=1)
-        chemical = ftirfile.name.split(".")[0]
+    ftirdata = pd.read_csv(ftirfile, skiprows=1)
+    chemical = ftirfile.name.split(".")[0]
     wavelength = ftirdata.iloc[:, [0]]
     absorbance = ftirdata.iloc[:, [1]]
     if ftirdata.columns[1] == "%T":
@@ -44,27 +40,15 @@ def main():
     baseline, params = baseline_fitter.airpls(absorbance["A"].values)
     absorbance["A"] = absorbance["A"] - baseline
     absorbance["A"] = signal.savgol_filter(absorbance["A"].values, 11, 3)
-    answer = input("Do you wish to normalize the data? (y/n): ")
-    if answer.lower() == "y":
+    normalize = st.toggle(label="Do you wish to normalize the data?", value=False, key="normalize")
+    if normalize:
         absorbance["A"] = absorbance["A"] / np.sqrt(np.sum(np.square(absorbance["A"].values)))
-    save_answer = input("Do you wish to save the processed data? (y/n): ")
-    if save_answer.lower() == "y":
-        ftirdata.to_csv(f"processed/{chemical}_processed.csv", index=False)
-        print(f"Processed data saved as processed/{chemical}_processed.csv")
 
     # Visualization
-    if not ftirfile:
-        ftirgraph = ftirdata.plot(x="cm-1", y="A", kind="line", legend=False)
-        ftirgraph.xaxis.set_inverted(True)
-        plt.xlabel("Wavelength (cm⁻¹)")
-        plt.ylabel("Absorbance")
-        plt.title(f"FTIR Spectrum of {chemical}")
-        plt.show()
-    elif ftirfile:
-        ftirgraph = st.line_chart(
-            data=ftirdata, x="cm-1", y="A", x_label="Wavelength (cm⁻¹)", y_label="Absorbance"
-        )
-        ftirgraph.xaxis.set_inverted(True)
+    ftirgraph = st.line_chart(
+        data=ftirdata, x="cm-1", y="A", x_label="Wavelength (cm⁻¹)", y_label="Absorbance"
+    )
+    ftirgraph.xaxis.set_inverted(True)
 
 if __name__ == "__main__":
     main()
