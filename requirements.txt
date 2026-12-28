@@ -4,6 +4,7 @@ pandera
 pybaselines
 matplotlib
 scipy
+plotly
 streamlit
 pytest
 streamlit

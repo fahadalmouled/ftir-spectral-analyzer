@@ -4,6 +4,8 @@ import pandera as pa
 from pybaselines import Baseline
 import matplotlib.pyplot as plt
 import scipy.stats as stats
+import plotly.express as px
+import plotly.graph_objects as go
 import scipy.signal as signal
 import streamlit as st
 import pytest
@@ -45,7 +47,10 @@ def main():
         ftirdata["A"] = ftirdata["A"] / np.sqrt(np.sum(np.square(ftirdata["A"].values)))
 
     # Visualization
+    
+
     ftirgraph = ftirdata.plot(x="cm-1", y="A", kind="line")
+    peaks, _ = signal.find_peaks(ftirdata["A"].values, prominence=0.05)
     plt.xlabel("Wavelength (cm⁻¹)")
     plt.ylabel("Absorbance")
     plt.title(f"FTIR Spectrum of {chemical}")
