@@ -51,6 +51,7 @@ def main():
     plt.title(f"FTIR Spectrum of {chemical}")
     ftirgraph.xaxis.set_inverted(True)
     st.pyplot(ftirgraph.get_figure())
+    st.download_button(label="Download Processed Data", data=ftirdata.to_csv(index=False), file_name=f"{chemical}_processed.csv", mime="text/csv")
 
 if __name__ == "__main__":
     main()
