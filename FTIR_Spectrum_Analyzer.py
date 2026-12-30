@@ -46,6 +46,7 @@ def validate_data(ftirdata):
             raise ValueError("Wavenumber values must be between 400 and 4000.")
 
 def process_and_visualize(ftirdata, chemical):
+    # Processing
     baseline_fitter = Baseline(x_data=ftirdata["cm-1"].values)
     baseline, params = baseline_fitter.airpls(ftirdata["A"].values)
     ftirdata["A"] = ftirdata["A"] - baseline
@@ -57,7 +58,8 @@ def process_and_visualize(ftirdata, chemical):
     if convert_absorbance:
         ftirdata["A"] = 100 * (10 ** (-ftirdata["A"]))
 
-    ftirgraph = px.line(ftirdata, x="cm-1", y="A", title=f"FTIR Spectrum of {chemical}", labels={"cm-1": "Wavenumber (cm⁻¹)", "A": "Absorbance"}, render_mode="svg")
+    # Visualization
+    ftirgraph = px.line(ftirdata, x="cm-1", y="A", title=f"FTIR Spectrum of {chemical}", labels={"cm-1": "Wavenumber (cm⁻¹)", "A": "Absorbance"}, render_mode="svg")    
     peaks, _ = signal.find_peaks(ftirdata["A"].values, prominence=0.02)
     if convert_absorbance:
         ftirgraph.update_yaxes(title_text="Transmittance (%)")
