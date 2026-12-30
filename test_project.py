@@ -1,5 +1,5 @@
 import pytest
-import FTIR_Spectrum_Analyzer as FTA
+import project as FTA
 
 def test_read_csv():
     # Test with a sample CSV file

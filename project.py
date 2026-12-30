@@ -67,6 +67,5 @@ def process_and_visualize(ftirdata, chemical):
     ftirgraph.update_xaxes(autorange="reversed")
     return ftirgraph
 
-
 if __name__ == "__main__":
     main()
