@@ -1,19 +1,19 @@
 import numpy as np
 import pandas as pd
-import pandera as pa
 from pybaselines import Baseline
-import matplotlib.pyplot as plt
-import scipy.stats as stats
 import plotly.express as px
 import plotly.graph_objects as go
 import scipy.signal as signal
 import streamlit as st
-import pytest
 
 def main():
+    st.set_page_config(page_title="FTIR Spectrum Analyzer", layout="wide", page_icon=":microscope:")
     st.title("FTIR Spectrum Analyzer")
     st.write("This application allows you to analyze FTIR spectra by uploading a CSV file containing wavenumber and absorbance data.")
     ftirfile = st.file_uploader("Upload your FTIR data file", type=["csv"])
+    if ftirfile is None:
+        st.info("Please upload a CSV file to proceed.")
+        st.stop()
     ftirdata = read_csv(ftirfile)
     validate_data(ftirdata)
     chemical = ftirfile.name.split(".")[0]
@@ -22,9 +22,6 @@ def main():
     st.download_button(label="Download Processed Data", data=ftirdata.to_csv(index=False), file_name=f"{chemical}_processed.csv", mime="text/csv")
 
 def read_csv(file):
-    if file is None:
-        st.info("Please upload a CSV file to proceed.")
-        st.stop()
     ftircsv = pd.read_csv(file, skiprows=1)
     if ftircsv.columns[1] == "%T":
         ftircsv = ftircsv.rename(columns={"%T": "A"})

@@ -1,11 +1,7 @@
 numpy
 pandas
-pandera
-pybaselines
-matplotlib
-scipy
 plotly
-streamlit
+pybaselines
 pytest
+scipy
 streamlit
-pytest
