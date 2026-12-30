@@ -10,6 +10,7 @@ def main():
     st.set_page_config(page_title="FTIR Spectrum Analyzer", layout="wide", page_icon=":microscope:")
     st.title("FTIR Spectrum Analyzer")
     st.write("This application allows you to analyze FTIR spectra by uploading a CSV file containing wavenumber and absorbance data.")
+    st.link_button(label="Download Raw Data", url="https://figshare.com/ndownloader/articles/24593022/versions/1")
     ftirfile = st.file_uploader("Upload your FTIR data file", type=["csv"])
     if ftirfile is None:
         st.info("Please upload a CSV file to proceed.")
