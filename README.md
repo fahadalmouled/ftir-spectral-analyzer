@@ -1,7 +1,7 @@
 # FTIR Spectrum Analyzer
 The FTIR Spectrum Analyzer is a Python-based application designed to process, analyze, and visualize Fourier Transform Infrared (FTIR) spectroscopy data. It provides users with an accessible interface for applying spectral preprocessing techniques, examining experimental measurements, and exporting resulting spectra.
 
-[**Launch Application**](URL)
+[**Launch Application**](https://ftir-spectra-analyzer.streamlit.app/)
 
 ## Overview
 FTIR spectroscopy can be used to analyze the response of materials to infrared light at various wavenumbers. However, FTIR data may suffer from ‘baseline’ variation and noise, thus making the analysis and comparison of data more challenging. Several methods have been implemented within this application to assist with analyzing FTIR data.
