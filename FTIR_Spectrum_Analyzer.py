@@ -33,9 +33,9 @@ def main():
             raise ValueError("Absorbance values must be positive.")
     for item in ftirdata["cm-1"]:
         if not isinstance(item, (int, float)):
-            raise ValueError("Wavelength values must be numeric.")
+            raise ValueError("Wavenumber values must be numeric.")
         if item > 4000 or item < 400:
-            raise ValueError("Wavelength values must be between 400 and 4000.")
+            raise ValueError("Wavenumber values must be between 400 and 4000.")
 
     # Pre-processing
     baseline_fitter = Baseline(x_data=ftirdata["cm-1"].values)
@@ -47,15 +47,11 @@ def main():
         ftirdata["A"] = ftirdata["A"] / np.sqrt(np.sum(np.square(ftirdata["A"].values)))
 
     # Visualization
-    
-
-    ftirgraph = ftirdata.plot(x="cm-1", y="A", kind="line")
-    peaks, _ = signal.find_peaks(ftirdata["A"].values, prominence=0.05)
-    plt.xlabel("Wavelength (cm⁻¹)")
-    plt.ylabel("Absorbance")
-    plt.title(f"FTIR Spectrum of {chemical}")
-    ftirgraph.xaxis.set_inverted(True)
-    st.pyplot(ftirgraph.get_figure())
+    ftirgraph = px.line(ftirdata, x="cm-1", y="A", title=f"FTIR Spectrum of {chemical}", labels={"cm-1": "Wavenumber (cm⁻¹)", "A": "Absorbance"}, render_mode="svg")
+    peaks, _ = signal.find_peaks(ftirdata["A"].values, prominence=0.02)
+    ftirgraph.add_trace(go.Scatter(x=ftirdata["cm-1"].values[peaks], y=ftirdata["A"].values[peaks], mode="markers", name="Peaks"))
+    ftirgraph.update_xaxes(autorange="reversed")
+    st.plotly_chart(ftirgraph)
     st.download_button(label="Download Processed Data", data=ftirdata.to_csv(index=False), file_name=f"{chemical}_processed.csv", mime="text/csv")
 
 if __name__ == "__main__":
